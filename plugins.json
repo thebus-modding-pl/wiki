@@ -1,3 +1,21 @@
 {
-  "plugins": []
+  "plugins": [
+    {
+      "id": "plugin-1795914469330",
+      "name": "Bielsko Height Sampler [BETA]",
+      "description": "Automatycznie pobiera wysokości terenu z GUGiK/NMT dla punktów spline i ustawia ich wysokość Z.\n\nInstalacja:\n1. Wypakuj folder BielskoHeightSampler.zip\n2. Wklej zawartość do:\n   Epic Games\\PublicBeta\\Plugins\n3. Uruchom The Bus Modding Editor.\n\nUżywanie:\n1. Zaznacz aktor ProceduralSplineMeshActor.\n2. Otwórz panel Details.\n3. Kliknij „POBIERZ WYSOKOŚCI Z GUGiK”.\n4. Plugin pobierze wysokości dla wszystkich punktów spline i automatycznie ustawi ich wysokość [Z].\n5. Po zakończeniu możesz kliknąć „WYŚWIETL RAPORT”, aby zobaczyć wartości przed/po.\n6. „PONÓW” pozwala ponownie pobrać wysokości.\nPlugin zmienia tylko wysokość punktów spline — nie przesuwa całego aktora ani nie modyfikuje wspólnego assetu mesha.\n\nPlugin domyślnie został stworzony do techniki - krawężnik: z=0, WYSOKOŚĆ: geoportal = 123.45 / edytor = 2345\nA więc domyślny offset = 3000, który można zmienić komendą w konsoli 'bhs.OffsetZ <wartosc>'\n\nWymagane: The Bus Modding Editor, plugin Cesium oraz CesiumGeoreference w mapie. GUGiK/NMT działa dla obszaru Polski.",
+      "version": "0.1.8",
+      "author": "BB Addons",
+      "category": "Narzędzia",
+      "publishedAt": "2026-11-29T11:00:00.000Z",
+      "updatedAt": "2026-11-29T01:07:49.330Z",
+      "changelog": "",
+      "featured": true,
+      "filePath": "plugins/bielsko-height-sampler-beta-plugin-1795914469330/BielskoHeightSampler.zip",
+      "fileName": "BielskoHeightSampler.zip",
+      "fileSize": 14574095,
+      "downloadUrl": "https://raw.githubusercontent.com/thebus-modding-pl/wiki/main/plugins/bielsko-height-sampler-beta-plugin-1795914469330/BielskoHeightSampler.zip",
+      "externalDownloadUrl": ""
+    }
+  ]
 }
