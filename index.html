@@ -2080,8 +2080,9 @@
 
     .plugin-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 20px;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 18px;
       padding: 20px 22px;
       border-bottom: 1px solid var(--border-color);
       transition: background-color .15s ease;
@@ -2091,6 +2092,16 @@
     .plugin-row:hover { background: var(--bg-surface-hover); }
     .plugin-row.status-deleted { opacity: .58; background: rgba(239, 68, 68, .07); }
     .plugin-row.status-deleted .plugin-name { text-decoration: line-through; color: #fca5a5; }
+
+    .plugin-icon {
+      display: block;
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      border-radius: 9px;
+      background: #171717;
+      border: 1px solid rgba(255,255,255,.08);
+    }
 
     .plugin-main { min-width: 0; }
     .plugin-title-line {
@@ -2145,10 +2156,30 @@
       color: var(--text-secondary);
       font-size: 13px;
       line-height: 1.6;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       max-width: 900px;
       overflow-wrap: anywhere;
     }
+
+    .plugin-description-more {
+      margin-top: 7px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .plugin-description-details { margin: 0 0 12px; }
+    .plugin-description-details summary {
+      color: #a1a1aa;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      width: fit-content;
+      user-select: none;
+    }
+    .plugin-description-details summary:hover { color: #fff; }
 
     .plugin-meta {
       display: flex;
@@ -2278,8 +2309,9 @@
     .plugin-unsaved-note.visible { display: block; }
 
     @media (max-width: 768px) {
-      .plugin-row { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
-      .plugin-side { justify-content: flex-start; min-width: 0; }
+      .plugin-row { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 17px; }
+      .plugin-icon { width: 48px; height: 48px; }
+      .plugin-side { grid-column: 2; justify-content: flex-start; min-width: 0; }
       .plugin-admin-actions { justify-content: flex-start; }
       .plugin-controls { align-items: stretch; }
       .plugin-controls .search-input-wrap { flex-basis: 100%; }
@@ -4419,7 +4451,12 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       list.innerHTML = filtered.map(({ plugin, index }) => {
         const id = escapePluginHtml(plugin.id || `plugin-${index}`);
         const name = escapePluginHtml(plugin.name || 'Bez nazwy');
-        const description = escapePluginHtml(plugin.description || 'Brak opisu.');
+        const descriptionLines = String(plugin.description || 'Brak opisu.').replace(/\r/g, '').split('\n');
+        const descriptionFirstLine = escapePluginHtml(descriptionLines.shift() || '');
+        const descriptionRest = descriptionLines.join('\n').trim();
+        const descriptionMore = descriptionRest
+          ? `<details class="plugin-description-details"><summary>Więcej</summary><div class="plugin-description-more">${escapePluginHtml(descriptionRest)}</div></details>`
+          : '';
         const author = escapePluginHtml(plugin.author || 'Nie podano');
         const version = escapePluginHtml(plugin.version || '—');
         const category = escapePluginHtml(plugin.category || 'Inne');
@@ -4443,6 +4480,7 @@ Zwróć WYŁĄCZNIE poprawny JSON:
           : '';
 
         return `<article class="plugin-row ${statusClass}">
+          <img class="plugin-icon" src="plugin-icon.png" alt="" loading="lazy">
           <div class="plugin-main">
             <div class="plugin-title-line">
               <h2 class="plugin-name">${name}</h2>
@@ -4450,7 +4488,8 @@ Zwróć WYŁĄCZNIE poprawny JSON:
               <span class="plugin-category">${category}</span>
               ${featured}${deleted}
             </div>
-            <p class="plugin-description">${description}</p>
+            <p class="plugin-description">${descriptionFirstLine}</p>
+            ${descriptionMore}
             <div class="plugin-meta">
               <span>Autor: <strong>${author}</strong></span>
               <span>Publikacja: <strong>${formatPluginDate(plugin.publishedAt)}</strong></span>
