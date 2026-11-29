@@ -4385,7 +4385,10 @@ Zwróć WYŁĄCZNIE poprawny JSON:
 
     function safePluginUrl(value) {
       try {
-        const url = new URL(String(value || '').trim());
+        const raw = String(value || '').trim();
+        if (!raw) return '';
+        // Obsługa zarówno pełnych adresów raw.githubusercontent.com, jak i ścieżek względnych zapisanych w plugins.json.
+        const url = new URL(raw, document.baseURI);
         return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
       } catch (error) {
         return '';
@@ -4481,10 +4484,10 @@ Zwróć WYŁĄCZNIE poprawny JSON:
         const descriptionLines = String(plugin.description || 'Brak opisu.').replace(/\r/g, '').split('\n');
         const descriptionFirstLine = escapePluginHtml(descriptionLines.shift() || '');
         const descriptionRest = descriptionLines.join('\n').trim();
-        const beforeImageUrl = safePluginUrl(plugin.beforeImageUrl || '');
-        const afterImageUrl = safePluginUrl(plugin.afterImageUrl || '');
+        const beforeImageUrl = safePluginUrl(plugin.beforeImageUrl || plugin.beforeImage || plugin.before_image_url || '');
+        const afterImageUrl = safePluginUrl(plugin.afterImageUrl || plugin.afterImage || plugin.after_image_url || '');
         const comparisonImages = (beforeImageUrl || afterImageUrl)
-          ? `<div class="plugin-before-after">${beforeImageUrl ? `<figure><img src="${escapePluginHtml(beforeImageUrl)}" alt="${name} — przed" loading="lazy"><figcaption>Przed</figcaption></figure>` : ''}${afterImageUrl ? `<figure><img src="${escapePluginHtml(afterImageUrl)}" alt="${name} — po" loading="lazy"><figcaption>Po</figcaption></figure>` : ''}</div>`
+          ? `<div class="plugin-before-after">${beforeImageUrl ? `<figure><img src="${escapePluginHtml(beforeImageUrl)}" alt="${name} — przed" decoding="async" onerror="this.closest('figure').classList.add('image-load-error');this.style.display='none'"><figcaption>Przed</figcaption></figure>` : ''}${afterImageUrl ? `<figure><img src="${escapePluginHtml(afterImageUrl)}" alt="${name} — po" decoding="async" onerror="this.closest('figure').classList.add('image-load-error');this.style.display='none'"><figcaption>Po</figcaption></figure>` : ''}</div>`
           : '';
         const descriptionMore = (descriptionRest || comparisonImages)
           ? `<details class="plugin-description-details"><summary>Więcej</summary>${descriptionRest ? `<div class="plugin-description-more">${escapePluginHtml(descriptionRest)}</div>` : ''}${comparisonImages}</details>`
