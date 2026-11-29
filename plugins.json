@@ -16,6 +16,23 @@
       "fileSize": 14574095,
       "downloadUrl": "https://raw.githubusercontent.com/thebus-modding-pl/wiki/main/plugins/bielsko-height-sampler-beta-plugin-1795914469330/BielskoHeightSampler.zip",
       "externalDownloadUrl": ""
+    },
+    {
+      "id": "plugin-1795917109760",
+      "name": "Top View Auto Clipping",
+      "description": "Automatycznie klawiszem F dostosowuje płaszczyznę odcinania widoku ortograficznego w widoku Top podczas przybliżania i oddalania kamery. Dzięki temu obiekty znajdujące się na różnych wysokościach [Z] nie kolidują ze sobą.\n\nInstalacja:\n1. Wypakuj folder TopViewAutoClipping.zip\n2. Wklej zawartość do:\n    Epic Games\\PublicBeta\\Plugins\n3. Uruchom The Bus Modding Editor.\n\nUżywanie:\nOtwórz widok Top (ALT+J) + Lit\nPrzybliżaj lub oddalaj widok za pomocą kółka myszy\nZaznacz jakikolwiek obiekt i kliknij klawisz F\nPlugin automatycznie dostosuje zakres odcinania widoku do aktualnego poziomu zoomu\nNie wymaga ręcznej zmiany ustawień podczas pracy.\n\nDostępne komendy:\n- bba.tvac.Enable [0/1]: włącza lub wyłącza modyfikację\n- bba.tvac.Scale [wartość]: ustawia skalę clippingu (domyślnie 0.25)\n\nWymagane: The Bus Modding Editor 5.8",
+      "version": "1.0.0",
+      "author": "BB Addons",
+      "category": "Narzędzia",
+      "publishedAt": "2026-11-29T11:00:00.000Z",
+      "updatedAt": "2026-11-29T01:51:49.760Z",
+      "changelog": "",
+      "featured": false,
+      "filePath": "plugins/top-view-auto-clipping-plugin-1795917109760/TopViewAutoClipping.zip",
+      "fileName": "TopViewAutoClipping.zip",
+      "fileSize": 14047723,
+      "downloadUrl": "https://raw.githubusercontent.com/thebus-modding-pl/wiki/main/plugins/top-view-auto-clipping-plugin-1795917109760/TopViewAutoClipping.zip",
+      "externalDownloadUrl": ""
     }
   ]
 }
