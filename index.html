@@ -2171,6 +2171,11 @@
     }
 
     .plugin-description-details { margin: 0 0 12px; }
+    .plugin-before-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .plugin-before-after figure { margin: 0; min-width: 0; }
+    .plugin-before-after img { display: block; width: 100%; max-height: 280px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-color); background: #101014; }
+    .plugin-before-after figcaption { margin-top: 5px; color: var(--text-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    @media (max-width: 560px) { .plugin-before-after { grid-template-columns: 1fr; } }
     .plugin-description-details summary {
       color: #a1a1aa;
       font-size: 11px;
@@ -2939,6 +2944,26 @@
 
         <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
+            <label class="form-label">Zdjęcie PRZED <span class="form-label-opt">(opcjonalnie)</span></label>
+            <div class="paste-dropzone" style="cursor:pointer;" onclick="document.getElementById('pf-before-image').click()">
+              <div class="paste-dropzone-text" id="pf-before-image-status">Wybierz zdjęcie „przed”</div>
+              <input type="file" id="pf-before-image" accept="image/*" style="display:none" onchange="handlePluginImageSelect(this, 'before')">
+            </div>
+            <div class="plugin-upload-status" id="pf-before-image-current"></div>
+          </div>
+          <div>
+            <label class="form-label">Zdjęcie PO <span class="form-label-opt">(opcjonalnie)</span></label>
+            <div class="paste-dropzone" style="cursor:pointer;" onclick="document.getElementById('pf-after-image').click()">
+              <div class="paste-dropzone-text" id="pf-after-image-status">Wybierz zdjęcie „po”</div>
+              <input type="file" id="pf-after-image" accept="image/*" style="display:none" onchange="handlePluginImageSelect(this, 'after')">
+            </div>
+            <div class="plugin-upload-status" id="pf-after-image-current"></div>
+          </div>
+          <div class="plugin-admin-note" style="grid-column:1/-1;">Zdjęcia pojawią się w szczegółach wpisu po kliknięciu „Więcej”. Maksymalny rozmiar każdego zdjęcia: 10 MB.</div>
+        </div>
+
+        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
             <label class="form-label">Wersja</label>
             <input type="text" id="pf-version" class="form-input" placeholder="1.0.0" oninput="clearFieldError('pf-version', 'err-pf-version')">
             <div class="field-error-text" id="err-pf-version">Podaj wersję pluginu.</div>
@@ -3052,6 +3077,8 @@
     let showPluginFavoritesOnly = false;
     let editingPluginIndex = null;
     let pendingPluginFile = null;
+    let pendingPluginBeforeImage = null;
+    let pendingPluginAfterImage = null;
 
     let selectedTags = new Set();
     let showFavoritesOnly = false;
@@ -4454,8 +4481,13 @@ Zwróć WYŁĄCZNIE poprawny JSON:
         const descriptionLines = String(plugin.description || 'Brak opisu.').replace(/\r/g, '').split('\n');
         const descriptionFirstLine = escapePluginHtml(descriptionLines.shift() || '');
         const descriptionRest = descriptionLines.join('\n').trim();
-        const descriptionMore = descriptionRest
-          ? `<details class="plugin-description-details"><summary>Więcej</summary><div class="plugin-description-more">${escapePluginHtml(descriptionRest)}</div></details>`
+        const beforeImageUrl = safePluginUrl(plugin.beforeImageUrl || '');
+        const afterImageUrl = safePluginUrl(plugin.afterImageUrl || '');
+        const comparisonImages = (beforeImageUrl || afterImageUrl)
+          ? `<div class="plugin-before-after">${beforeImageUrl ? `<figure><img src="${escapePluginHtml(beforeImageUrl)}" alt="${name} — przed" loading="lazy"><figcaption>Przed</figcaption></figure>` : ''}${afterImageUrl ? `<figure><img src="${escapePluginHtml(afterImageUrl)}" alt="${name} — po" loading="lazy"><figcaption>Po</figcaption></figure>` : ''}</div>`
+          : '';
+        const descriptionMore = (descriptionRest || comparisonImages)
+          ? `<details class="plugin-description-details"><summary>Więcej</summary>${descriptionRest ? `<div class="plugin-description-more">${escapePluginHtml(descriptionRest)}</div>` : ''}${comparisonImages}</details>`
           : '';
         const author = escapePluginHtml(plugin.author || 'Nie podano');
         const version = escapePluginHtml(plugin.version || '—');
@@ -4649,6 +4681,23 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       }
     }
 
+    function handlePluginImageSelect(input, kind) {
+      const file = input.files?.[0] || null;
+      if (kind === 'before') pendingPluginBeforeImage = file;
+      else pendingPluginAfterImage = file;
+      const status = document.getElementById(`pf-${kind}-image-status`);
+      if (status) status.textContent = file ? `${file.name} • ${formatPluginSize(file.size) || 'zdjęcie gotowe do wysłania'}` : `Wybierz zdjęcie „${kind === 'before' ? 'przed' : 'po'}”`;
+      if (file && !file.type.startsWith('image/')) {
+        showToast('Wybierz plik graficzny.').error('Dozwolone są wyłącznie zdjęcia.');
+        input.value = '';
+        if (kind === 'before') pendingPluginBeforeImage = null; else pendingPluginAfterImage = null;
+      } else if (file && file.size > 10 * 1024 * 1024) {
+        showToast('Zdjęcie jest za duże.').error('Maksymalny rozmiar zdjęcia to 10 MB.');
+        input.value = '';
+        if (kind === 'before') pendingPluginBeforeImage = null; else pendingPluginAfterImage = null;
+      }
+    }
+
     function openPluginFormModal(index = null) {
       if (!isAdminLoggedIn()) {
         handleAdminAuthClick();
@@ -4657,10 +4706,18 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       refreshAdminActivity();
       editingPluginIndex = Number.isInteger(index) ? index : null;
       pendingPluginFile = null;
+      pendingPluginBeforeImage = null;
+      pendingPluginAfterImage = null;
       ['pf-name', 'pf-description', 'pf-version', 'pf-author', 'pf-category', 'pf-published', 'pf-external-url', 'pf-changelog'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('pf-file').value = '';
+      document.getElementById('pf-before-image').value = '';
+      document.getElementById('pf-after-image').value = '';
+      document.getElementById('pf-before-image-status').textContent = 'Wybierz zdjęcie „przed”';
+      document.getElementById('pf-after-image-status').textContent = 'Wybierz zdjęcie „po”';
+      document.getElementById('pf-before-image-current').textContent = '';
+      document.getElementById('pf-after-image-current').textContent = '';
       document.getElementById('pf-featured').checked = false;
       document.getElementById('pf-file-status').textContent = 'Kliknij, aby wybrać plik pluginu z dysku';
       document.getElementById('pf-current-file').textContent = '';
@@ -4680,6 +4737,8 @@ Zwróć WYŁĄCZNIE poprawny JSON:
         document.getElementById('pf-published').value = String(plugin.publishedAt || '').slice(0, 10);
         document.getElementById('pf-external-url').value = plugin.filePath ? '' : (plugin.downloadUrl || plugin.externalDownloadUrl || '');
         document.getElementById('pf-changelog').value = plugin.changelog || '';
+        document.getElementById('pf-before-image-current').textContent = plugin.beforeImageUrl ? 'Zapisano zdjęcie „przed”. Wybierz nowy plik, aby je zastąpić.' : 'Nie dodano zdjęcia.';
+        document.getElementById('pf-after-image-current').textContent = plugin.afterImageUrl ? 'Zapisano zdjęcie „po”. Wybierz nowy plik, aby je zastąpić.' : 'Nie dodano zdjęcia.';
         document.getElementById('pf-featured').checked = Boolean(plugin.featured);
         document.getElementById('pf-current-file').textContent = plugin.fileName
           ? `Aktualny plik: ${plugin.fileName}${plugin.fileSize ? ` • ${formatPluginSize(plugin.fileSize)}` : ''}. Wybierz nowy plik, aby go zastąpić.`
@@ -4720,6 +4779,12 @@ Zwróć WYŁĄCZNIE poprawny JSON:
         showFieldError('pf-file', 'err-pf-file', 'Plik przekracza limit 50 MB.');
         hasError = true;
       }
+      if (pendingPluginBeforeImage && (!pendingPluginBeforeImage.type.startsWith('image/') || pendingPluginBeforeImage.size > 10 * 1024 * 1024)) {
+        showToast('Nieprawidłowe zdjęcie „przed”.').error('Wybierz obraz do 10 MB.'); hasError = true;
+      }
+      if (pendingPluginAfterImage && (!pendingPluginAfterImage.type.startsWith('image/') || pendingPluginAfterImage.size > 10 * 1024 * 1024)) {
+        showToast('Nieprawidłowe zdjęcie „po”.').error('Wybierz obraz do 10 MB.'); hasError = true;
+      }
       if (externalUrlInput && !safePluginUrl(externalUrlInput)) {
         showFieldError('pf-external-url', 'err-pf-url', 'Link do pobrania musi zaczynać się od http:// lub https://.');
         hasError = true;
@@ -4727,7 +4792,7 @@ Zwróć WYŁĄCZNIE poprawny JSON:
       if (hasError) return;
 
       const credentials = getGithubCredentials();
-      if (pendingPluginFile && (!credentials.repo || !credentials.repo.includes('/') || !credentials.token)) {
+      if ((pendingPluginFile || pendingPluginBeforeImage || pendingPluginAfterImage) && (!credentials.repo || !credentials.repo.includes('/') || !credentials.token)) {
         openGithubConfigModal();
         showFieldError('pf-file', 'err-pf-file', 'Aby wysłać plik, zapisz konfigurację GitHub i ponownie kliknij „Zapisz plugin”.');
         return;
@@ -4777,6 +4842,21 @@ Zwróć WYŁĄCZNIE poprawny JSON:
           plugin.fileSize = 0;
         }
 
+        for (const imageEntry of [
+          { file: pendingPluginBeforeImage, key: 'beforeImageUrl', label: 'przed' },
+          { file: pendingPluginAfterImage, key: 'afterImageUrl', label: 'po' }
+        ]) {
+          if (!imageEntry.file) continue;
+          const imageRepoInfo = await getGithubRepoInfo(credentials.repo, credentials.token);
+          const imageName = `${imageEntry.label}-${Date.now()}-${cleanPluginFileName(imageEntry.file.name)}`;
+          const imagePath = `plugins/${slugifyPlugin(name)}-${pluginId}/${imageName}`;
+          const imageBase64 = await fileToBase64(imageEntry.file);
+          await putGithubFile(credentials.repo, credentials.token, imagePath, imageBase64, `Upload zdjęcia ${imageEntry.label} dla ${name}`);
+          const imageBranch = encodeURIComponent(imageRepoInfo.default_branch || 'main');
+          const imageEncodedPath = imagePath.split('/').map(encodeURIComponent).join('/');
+          plugin[imageEntry.key] = `https://raw.githubusercontent.com/${credentials.repo}/${imageBranch}/${imageEncodedPath}`;
+        }
+
         if (editingPluginIndex !== null) {
           plugin._status = current?._status === 'added' ? 'added' : 'edited';
           allPlugins[editingPluginIndex] = plugin;
@@ -4786,6 +4866,8 @@ Zwróć WYŁĄCZNIE poprawny JSON:
         }
 
         pendingPluginFile = null;
+        pendingPluginBeforeImage = null;
+        pendingPluginAfterImage = null;
         closeModal('plugin-form-modal');
         renderPluginList();
         updatePluginStats();
